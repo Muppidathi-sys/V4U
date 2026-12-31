@@ -1,0 +1,17 @@
+{
+  "name": "V4U — Local Home & Vehicle Repair Services",
+  "short_name": "V4U",
+  "description": "Trusted plumbing, electrical, AC service, two-wheeler, four-wheeler, and carpentry repairs in Ambasamudram and surrounding areas.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fff7f1",
+  "theme_color": "#ff6b24",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
