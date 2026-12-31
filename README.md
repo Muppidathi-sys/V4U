@@ -112,3 +112,4 @@ npm run preview
   - Row appears in `Bookings` sheet with status `New`.
   - Company notification arrives (if configured).
   - Customer WhatsApp message sends only when consent is checked and API credentials are set.
+# V4U
