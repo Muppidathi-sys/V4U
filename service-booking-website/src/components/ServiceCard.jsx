@@ -28,7 +28,9 @@ export default function ServiceCard({
         </span>
       </div>
 
-      <h3 className="service-card-title">{catText.name}</h3>
+      <h3 className="service-card-title">
+        <Link to={`/services/${category.slug}`}>{catText.name}</Link>
+      </h3>
       <p className="service-card-desc">{catText.description}</p>
 
       <ul

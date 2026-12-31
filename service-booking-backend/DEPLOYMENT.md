@@ -57,17 +57,49 @@ Open **Project Settings → Script Properties → Add script property**.
 | --- | --- |
 | `COMPANY_NOTIFICATION_EMAIL` | `your-coordinator@yourdomain.com` |
 
-### Optional WhatsApp Cloud API (Phase 3)
-Add these **only after** creating your Meta developer app, test/production phone number, and approved `service_booking_confirmation` template:
+### WhatsApp Cloud API (Customer Confirmations)
+Store your token securely here — **never** in frontend code, `.env`, or Google Sheets:
 
 | Property | Example / Default |
 | --- | --- |
 | `WHATSAPP_PHONE_NUMBER_ID` | Meta Phone Number ID |
 | `WHATSAPP_ACCESS_TOKEN` | Permanent/system user token |
 | `WHATSAPP_GRAPH_VERSION` | `v21.0` |
-| `WHATSAPP_TEMPLATE_NAME` | `service_booking_confirmation` |
-| `WHATSAPP_TEMPLATE_LANG` | `en` |
+| `WHATSAPP_TEMPLATE_NAME` | `service_booking_confirmation` (or `hello_world` for quick testing) |
+| `WHATSAPP_TEMPLATE_LANG` | `en` (use `en_US` when testing `hello_world`) |
+| `WHATSAPP_TEMPLATE_NAME_TA` | *(Optional)* Tamil template name (if approved in Meta) |
+| `WHATSAPP_TEMPLATE_LANG_TA` | *(Optional)* `ta` |
 | `WHATSAPP_DEFAULT_COUNTRY_CODE` | `91` |
+| `WHATSAPP_TEST_RECIPIENT` | *(Optional)* Test phone with country code, e.g. `918778288426` |
+
+#### Recommended Meta Template (`service_booking_confirmation`, Category: Utility, Language: `en`)
+Copy-paste this exact body (6 parameters matching `NotificationService.gs`):
+```text
+Hello {{1}}, thank you for booking with V4U! Your service request has been received.
+
+Booking ID: {{2}}
+Service: {{3}}
+Area: {{4}}
+Preferred Date: {{5}}
+Preferred Time: {{6}}
+
+Our team will call you shortly to confirm your technician visit.
+```
+
+#### Optional Tamil Template (`service_booking_confirmation_ta`, Category: Utility, Language: `ta`)
+```text
+வணக்கம் {{1}}, V4U இல் முன்பதிவு செய்ததற்கு நன்றி! உங்கள் சேவைக் கோரிக்கை பெறப்பட்டது.
+
+முன்பதிவு எண்: {{2}}
+சேவை: {{3}}
+பகுதி: {{4}}
+விரும்பும் தேதி: {{5}}
+விரும்பும் நேரம்: {{6}}
+
+உங்கள் வருகையை உறுதிப்படுத்த எங்கள் குழு விரைவில் அழைக்கும்.
+```
+
+> To test your token immediately inside Apps Script, set `WHATSAPP_TEST_RECIPIENT` (and temporarily `WHATSAPP_TEMPLATE_NAME=hello_world`, `WHATSAPP_TEMPLATE_LANG=en_US` if your custom template isn't approved yet), then run **`testWhatsAppMessage`** from the function dropdown.
 
 > Never paste access tokens into frontend code, `.env` files, or the Google Sheet.
 

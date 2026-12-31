@@ -151,6 +151,7 @@ function validateBookingPayload_(raw) {
   }
 
   const whatsappConsent = raw.whatsappConsent === true;
+  const preferredLanguage = raw.preferredLanguage === 'ta' ? 'ta' : 'en';
 
   return {
     valid: true,
@@ -165,6 +166,7 @@ function validateBookingPayload_(raw) {
       preferredDate: preferredDate,
       preferredTime: preferredTime,
       whatsappConsent: whatsappConsent,
+      preferredLanguage: preferredLanguage,
     },
   };
 }

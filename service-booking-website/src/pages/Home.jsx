@@ -17,7 +17,7 @@ import { siteConfig } from '../data/siteConfig.js';
 import { getCategoryById, serviceCategories } from '../data/services.js';
 import { serviceAreas } from '../data/serviceAreas.js';
 import { useLanguage } from '../i18n/LanguageContext.jsx';
-import heroTeamPhoto from '../assets/hero-team.jpg';
+import heroTeamPhoto from '../assets/hero-team.webp';
 
 const WHY_ICONS = [ShieldCheck, UserCheck, PhoneCall, CheckCircle2];
 
@@ -106,11 +106,10 @@ export default function Home({ notFound = false }) {
               <img
                 src={heroTeamPhoto}
                 alt={t.home.showcaseTeamAlt}
-                width="1200"
-                height="900"
-                loading="eager"
+                width="960"
+                height="720"
+                loading="lazy"
                 decoding="async"
-                fetchPriority="high"
                 className="showcase-team-photo"
               />
               <Link
@@ -145,12 +144,12 @@ export default function Home({ notFound = false }) {
             </Link>
           </div>
 
-          {/* Quick pills for all 6 categories */}
+          {/* Quick pills for all 6 dedicated service pages */}
           <div className="quick-pills-strip" aria-label={t.home.quickPanelAria}>
             {serviceCategories.map((cat) => (
               <Link
                 key={cat.id}
-                to={`/booking?category=${cat.id}`}
+                to={`/services/${cat.slug}`}
                 className="quick-pill"
               >
                 <span className="quick-pill-icon">

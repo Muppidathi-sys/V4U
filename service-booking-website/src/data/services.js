@@ -7,6 +7,7 @@ export const OTHER_SERVICE_OPTION = 'Other';
 export const serviceCategories = [
   {
     id: 'plumbing',
+    slug: 'plumber-ambai',
     name: 'Plumbing',
     shortName: 'Plumbing',
     icon: 'Droplets',
@@ -25,6 +26,7 @@ export const serviceCategories = [
   },
   {
     id: 'electrical',
+    slug: 'electrician-ambai',
     name: 'Electrical',
     shortName: 'Electrical',
     icon: 'Zap',
@@ -42,6 +44,7 @@ export const serviceCategories = [
   },
   {
     id: 'ac-service',
+    slug: 'ac-service-ambai',
     name: 'AC Service',
     shortName: 'AC Service',
     icon: 'Wind',
@@ -59,6 +62,7 @@ export const serviceCategories = [
   },
   {
     id: 'two-wheeler',
+    slug: 'two-wheeler-repair-ambai',
     name: 'Two-Wheeler',
     shortName: 'Two-Wheeler',
     icon: 'Bike',
@@ -76,6 +80,7 @@ export const serviceCategories = [
   },
   {
     id: 'four-wheeler',
+    slug: 'four-wheeler-service-ambai',
     name: 'Four-Wheeler',
     shortName: 'Four-Wheeler',
     icon: 'Car',
@@ -93,6 +98,7 @@ export const serviceCategories = [
   },
   {
     id: 'carpentry',
+    slug: 'carpenter-ambai',
     name: 'Carpentry',
     shortName: 'Carpentry',
     icon: 'Hammer',
@@ -111,6 +117,10 @@ export const serviceCategories = [
 
 export function getCategoryById(id) {
   return serviceCategories.find((category) => category.id === id) || null;
+}
+
+export function getCategoryBySlug(slug) {
+  return serviceCategories.find((category) => category.slug === slug) || null;
 }
 
 export function getCategoryByName(name) {

@@ -3,10 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>V4U Ambai — Electrician, Plumber, AC &amp; Vehicle Repair in Ambasamudram</title>
+    <title>V4U Ambai — Electrician, Plumber &amp; AC Repair Services</title>
     <meta
       name="description"
-      content="Need an electrician, plumber, AC service, bike/car repair, or carpenter in Ambai (Ambasamudram)? V4U serves Ambai, Kallidaikurichi, Vickramasingapuram, Cheranmahadevi, and Papanasam. Book online in under a minute."
+      content="Book trusted electrician, plumber, AC service, bike, car &amp; carpenter repairs in Ambai (Ambasamudram) and nearby towns. No upfront payment needed."
     />
     <meta
       name="keywords"
@@ -21,8 +21,13 @@
     <meta name="geo.region" content="IN-TN" />
     <meta name="geo.placename" content="Ambai, Ambasamudram, Tamil Nadu" />
 
-    <!-- Icons & Web App Manifest -->
+    <!-- Icons & Web App Manifest (Google Search listing favicon & mobile icons) -->
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
 
     <!-- Open Graph / WhatsApp / Facebook Previews -->
@@ -30,18 +35,18 @@
     <meta property="og:site_name" content="V4U" />
     <meta
       property="og:title"
-      content="V4U Ambai — Electrician, Plumber, AC &amp; Vehicle Repair in Ambasamudram"
+      content="V4U Ambai — Electrician, Plumber &amp; AC Repair Services"
     />
     <meta
       property="og:description"
-      content="Book an electrician, plumber, AC technician, bike/car mechanic, or carpenter in Ambai (Ambasamudram), Kallidaikurichi, Vickramasingapuram, Cheranmahadevi &amp; Papanasam."
+      content="Book trusted electrician, plumber, AC service, bike, car &amp; carpenter repairs in Ambai (Ambasamudram) and nearby towns. No upfront payment needed."
     />
     <meta property="og:locale" content="en_IN" />
     <meta property="og:locale:alternate" content="ta_IN" />
     <meta property="og:url" content="https://v4u-ambai.web.app/" />
     <meta property="og:image" content="https://v4u-ambai.web.app/og-image.jpg" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="900" />
+    <meta property="og:image:width" content="1152" />
+    <meta property="og:image:height" content="864" />
     <meta
       property="og:image:alt"
       content="V4U local home and vehicle repair technicians in Ambasamudram"
@@ -51,21 +56,34 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta
       name="twitter:title"
-      content="V4U Ambai — Electrician, Plumber, AC &amp; Vehicle Repair in Ambasamudram"
+      content="V4U Ambai — Electrician, Plumber &amp; AC Repair Services"
     />
     <meta
       name="twitter:description"
-      content="Trusted electrician, plumber, AC service, two-wheeler, four-wheeler &amp; carpentry repairs across Ambai (Ambasamudram) &amp; nearby towns."
+      content="Book trusted electrician, plumber, AC service, bike, car &amp; carpenter repairs in Ambai (Ambasamudram) and nearby towns. No upfront payment needed."
     />
     <meta name="twitter:image" content="https://v4u-ambai.web.app/og-image.jpg" />
 
-    <!-- Fonts -->
+    <!-- Fonts (non-render-blocking for faster mobile LCP/FCP) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=Noto+Sans+Tamil:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
-      rel="stylesheet"
+      rel="preload"
+      as="style"
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
     />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+      rel="stylesheet"
+      media="print"
+      onload="this.media='all'"
+    />
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+        rel="stylesheet"
+      />
+    </noscript>
 
     <!-- Structured Data: LocalBusiness (updated dynamically in SeoHead.jsx with canonical URL & offers) -->
     <script type="application/ld+json" id="v4u-local-business-ld">
@@ -75,6 +93,12 @@
         "name": "V4U",
         "alternateName": ["V4U Ambai", "V4U Ambasamudram"],
         "url": "https://v4u-ambai.web.app/",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://v4u-ambai.web.app/icon-512.png",
+          "width": 512,
+          "height": 512
+        },
         "image": "https://v4u-ambai.web.app/og-image.jpg",
         "slogan": "We are here for you",
         "description": "Local electrician, plumber, AC service, two-wheeler repair, four-wheeler service, and carpentry specialists serving Ambai (Ambasamudram), Kallidaikurichi, Vickramasingapuram, Cheranmahadevi, and Papanasam.",

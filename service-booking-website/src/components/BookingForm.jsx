@@ -7,6 +7,7 @@ import {
   Copy,
   Info,
   Loader2,
+  MessageCircle,
   Send,
 } from 'lucide-react';
 import FormField from './FormField.jsx';
@@ -55,6 +56,7 @@ function createInitialValues(preselectedCategoryId) {
 
 export default function BookingForm({ initialCategoryId = '' }) {
   const {
+    lang,
     t,
     fmt,
     getCategoryText,
@@ -288,6 +290,7 @@ export default function BookingForm({ initialCategoryId = '' }) {
       preferredDate: values.preferredDate || '',
       preferredTime: values.preferredTime || '',
       whatsappConsent: Boolean(values.whatsappConsent),
+      preferredLanguage: lang === 'ta' ? 'ta' : 'en',
       website: values.website || '',
     };
 
@@ -349,6 +352,33 @@ export default function BookingForm({ initialCategoryId = '' }) {
     const localizedSuccessMessage = bookingResult.hasServerMessage
       ? bookingResult.message
       : t.form.apiErrors.defaultSuccess;
+
+    const localizedServiceLine = `${getCategoryNameByCanonical(
+      summary.serviceCategory,
+      serviceCategories
+    )} — ${getServiceLabel(summaryCategoryObj?.id, summary.specificService)}`;
+    const localizedArea = getAreaLabel(summary.area);
+    const localizedTime = summary.preferredTime
+      ? getTimeSlotLabel(summary.preferredTime)
+      : '';
+    const labels = t.form.success.whatsappMessageLabels;
+    const whatsappLines = [
+      t.form.success.whatsappMessageHeader,
+      `${labels.bookingId}: ${bookingResult.bookingId}`,
+      `${labels.name}: ${summary.customerName}`,
+      `${labels.mobile}: ${summary.mobileNumber}`,
+      `${labels.service}: ${localizedServiceLine}`,
+      `${labels.area}: ${localizedArea}`,
+      `${labels.address}: ${summary.address}`,
+      `${labels.problem}: ${summary.problemDescription}`,
+      ...(summary.preferredDate ? [`${labels.date}: ${summary.preferredDate}`] : []),
+      ...(localizedTime ? [`${labels.time}: ${localizedTime}`] : []),
+    ];
+    const whatsappConfirmHref = siteConfig.contact.whatsappNumber
+      ? `https://wa.me/${siteConfig.contact.whatsappNumber}?text=${encodeURIComponent(
+          whatsappLines.join('\n')
+        )}`
+      : '';
 
     return (
       <div className="success-card" role="status" aria-live="polite">
@@ -418,6 +448,23 @@ export default function BookingForm({ initialCategoryId = '' }) {
             </span>
           </div>
         </div>
+
+        {whatsappConfirmHref && (
+          <div className="whatsapp-confirm-box">
+            <p className="whatsapp-confirm-text">
+              {t.form.success.whatsappConfirmPrompt}
+            </p>
+            <a
+              href={whatsappConfirmHref}
+              target="_blank"
+              rel="noreferrer"
+              className="btn btn--whatsapp btn--lg"
+            >
+              <MessageCircle size={19} aria-hidden="true" />
+              {t.form.success.whatsappConfirmCta}
+            </a>
+          </div>
+        )}
 
         <div className="success-actions">
           <button type="button" className="btn btn--primary" onClick={handleReset}>

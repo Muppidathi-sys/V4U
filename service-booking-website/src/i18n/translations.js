@@ -14,43 +14,43 @@ export const SUPPORTED_LANGUAGES = [
 export const translations = {
   en: {
     meta: {
-      title: 'V4U Ambai — Electrician, Plumber, AC & Vehicle Repair in Ambasamudram',
+      title: 'V4U Ambai — Electrician, Plumber & AC Repair Services',
       description:
-        'Need an electrician, plumber, AC service, bike/car repair, or carpenter in Ambai (Ambasamudram)? V4U serves Ambai, Kallidaikurichi, Vickramasingapuram, Cheranmahadevi, and Papanasam.',
+        'Book trusted electrician, plumber, AC service, bike, car & carpenter repairs in Ambai (Ambasamudram) and nearby towns. No upfront payment needed.',
     },
     seo: {
       home: {
-        title: 'V4U Ambai — Electrician, Plumber, AC & Vehicle Repair in Ambasamudram',
+        title: 'V4U Ambai — Electrician, Plumber & AC Repair Services',
         description:
-          'Book a trusted electrician, plumber, AC technician, two-wheeler mechanic, four-wheeler service, or carpenter in Ambai (Ambasamudram), Kallidaikurichi, Vickramasingapuram, Cheranmahadevi, and Papanasam.',
+          'Book trusted electrician, plumber, AC service, bike, car & carpenter repairs in Ambai (Ambasamudram) and nearby towns. No upfront payment needed.',
         keywords:
           'Ambai electrician, Ambai plumber, Ambai AC service, Ambai bike repair, Ambai car service, Ambai carpenter, electrician in Ambasamudram, plumber in Ambasamudram, AC service Ambasamudram, Kallidaikurichi, Vickramasingapuram, Cheranmahadevi, Papanasam',
       },
       services: {
-        title: 'Electrician, Plumber, AC, Bike, Car & Carpentry in Ambai | V4U',
+        title: 'Repair Services in Ambai — AC, Plumbing & More | V4U',
         description:
-          'Explore all V4U services in Ambai (Ambasamudram): fan/switch/wiring electrical, tap & pipe plumbing, AC service & gas check, bike & car servicing, and door/furniture carpentry.',
+          'Explore V4U services in Ambai (Ambasamudram): electrical, plumbing, AC service, two-wheeler, four-wheeler, and carpentry. Book online in minutes.',
         keywords:
           'Ambai electrical service, Ambai plumbing service, Ambai AC repair, Ambai two wheeler service, Ambai four wheeler service, Ambai carpentry, Ambasamudram repair services',
       },
       booking: {
-        title: 'Book Electrician, Plumber, AC or Mechanic in Ambai | V4U',
+        title: 'Book Electrician, Plumber or AC Service in Ambai | V4U',
         description:
-          'Book online for home or vehicle repair in Ambai (Ambasamudram) and nearby towns. No account or upfront payment — our team calls to confirm and assigns a local technician.',
+          'Book home or vehicle repair online in Ambai (Ambasamudram) and nearby towns. No account or upfront payment — our team confirms by phone.',
         keywords:
           'book electrician Ambai, book plumber Ambasamudram, AC service booking Ambai, mechanic booking Ambasamudram, V4U booking',
       },
       contact: {
         title: 'Contact V4U Ambai — Electrician, Plumber & AC Support',
         description:
-          'Call or WhatsApp V4U Ambai (+91 8778288426) for electrical, plumbing, AC, two-wheeler, four-wheeler, and carpentry bookings across Ambai (Ambasamudram), Kallidaikurichi, Vickramasingapuram, Cheranmahadevi & Papanasam.',
+          'Call or WhatsApp V4U Ambai (+91 8778288426) for electrical, plumbing, AC, bike, car & carpentry bookings across Ambasamudram & nearby towns.',
         keywords:
           'V4U Ambai phone number, Ambai electrician contact, Ambasamudram plumber contact, AC repair Ambai contact',
       },
       privacy: {
         title: 'Privacy Notice | V4U Ambai Service Booking',
         description:
-          'Read how V4U Ambai collects, protects, and uses your contact details solely to confirm and complete your home or vehicle repair booking.',
+          'Read how V4U Ambai collects, protects, and uses your contact details solely to confirm and complete your home or vehicle repair booking request.',
         keywords: 'V4U Ambai privacy notice, V4U Ambasamudram privacy',
       },
       notFound: {
@@ -333,6 +333,21 @@ export const translations = {
         whatsapp: 'WhatsApp updates',
         whatsappYes: 'Opted in',
         whatsappNo: 'Not requested',
+        whatsappConfirmPrompt:
+          'Your booking details are ready. Confirm your booking through WhatsApp.',
+        whatsappConfirmCta: 'Confirm via WhatsApp',
+        whatsappMessageHeader: 'Hello V4U, please confirm my booking:',
+        whatsappMessageLabels: {
+          bookingId: 'Booking ID',
+          name: 'Name',
+          mobile: 'Mobile',
+          service: 'Service',
+          area: 'Area',
+          address: 'Address',
+          problem: 'Issue',
+          date: 'Preferred Date',
+          time: 'Preferred Time',
+        },
         bookAnother: 'Book Another Service',
         backHome: 'Back to Home',
       },
@@ -825,6 +840,21 @@ export const translations = {
         whatsapp: 'WhatsApp தகவல்கள்',
         whatsappYes: 'சம்மதிக்கப்பட்டது',
         whatsappNo: 'கோரப்படவில்லை',
+        whatsappConfirmPrompt:
+          'உங்கள் முன்பதிவு விவரங்கள் தயாராக உள்ளன. WhatsApp மூலம் உங்கள் முன்பதிவை உறுதிப்படுத்தவும்.',
+        whatsappConfirmCta: 'WhatsApp மூலம் உறுதிப்படுத்து',
+        whatsappMessageHeader: 'வணக்கம் V4U, எனது முன்பதிவை உறுதிப்படுத்தவும்:',
+        whatsappMessageLabels: {
+          bookingId: 'முன்பதிவு எண்',
+          name: 'பெயர்',
+          mobile: 'மொபைல்',
+          service: 'சேவை',
+          area: 'பகுதி',
+          address: 'முகவரி',
+          problem: 'பிரச்சினை',
+          date: 'விரும்பும் தேதி',
+          time: 'விரும்பும் நேரம்',
+        },
         bookAnother: 'மற்றொரு சேவை முன்பதிவு',
         backHome: 'முகப்பிற்குத் திரும்பு',
       },

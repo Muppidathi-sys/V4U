@@ -373,4 +373,102 @@ test('rate limiter blocks repeated burst exceeding limit', () => {
   assert.ok(sixth.message.toLowerCase().includes('too many'));
 });
 
+// 14. WhatsApp parameter sanitization & hello_world 0-param mode
+test('sanitizes WhatsApp params and skips components for hello_world', () => {
+  const ctx = createMockEnv({
+    properties: {
+      WHATSAPP_PHONE_NUMBER_ID: '123456',
+      WHATSAPP_ACCESS_TOKEN: 'test-token',
+    },
+  });
+  post(ctx, {
+    ...VALID_PAYLOAD,
+    customerName: 'Arun\nKumar   Test',
+    preferredDate: '',
+    preferredTime: '',
+  });
+  const body = JSON.parse(ctx.fetchCalls[0].params.payload);
+  assert.equal(body.template.name, 'service_booking_confirmation');
+  assert.equal(body.template.components[0].parameters.length, 6);
+  assert.equal(body.template.components[0].parameters[0].text, 'Arun Kumar Test');
+  assert.equal(body.template.components[0].parameters[4].text, 'To be confirmed');
+
+  const helloCtx = createMockEnv({
+    properties: {
+      WHATSAPP_PHONE_NUMBER_ID: '123456',
+      WHATSAPP_ACCESS_TOKEN: 'test-token',
+      WHATSAPP_TEMPLATE_NAME: 'hello_world',
+      WHATSAPP_TEMPLATE_LANG: 'en_US',
+    },
+  });
+  post(helloCtx, VALID_PAYLOAD);
+  const helloBody = JSON.parse(helloCtx.fetchCalls[0].params.payload);
+  assert.equal(helloBody.template.name, 'hello_world');
+  assert.equal(helloBody.template.language.code, 'en_US');
+  assert.equal(helloBody.template.components, undefined);
+});
+
+// 15. Optional Tamil template selection with English fallback
+test('uses Tamil template when configured and customer booked in Tamil', () => {
+  const ctx = createMockEnv({
+    properties: {
+      WHATSAPP_PHONE_NUMBER_ID: '123456',
+      WHATSAPP_ACCESS_TOKEN: 'test-token',
+      WHATSAPP_TEMPLATE_NAME_TA: 'service_booking_confirmation_ta',
+      WHATSAPP_TEMPLATE_LANG_TA: 'ta',
+    },
+  });
+  post(ctx, { ...VALID_PAYLOAD, preferredLanguage: 'ta' });
+  const body = JSON.parse(ctx.fetchCalls[0].params.payload);
+  assert.equal(body.template.name, 'service_booking_confirmation_ta');
+  assert.equal(body.template.language.code, 'ta');
+
+  const fallbackCtx = createMockEnv({
+    properties: {
+      WHATSAPP_PHONE_NUMBER_ID: '123456',
+      WHATSAPP_ACCESS_TOKEN: 'test-token',
+    },
+  });
+  post(fallbackCtx, { ...VALID_PAYLOAD, preferredLanguage: 'ta' });
+  const fallbackBody = JSON.parse(fallbackCtx.fetchCalls[0].params.payload);
+  assert.equal(fallbackBody.template.name, 'service_booking_confirmation');
+  assert.equal(fallbackBody.template.language.code, 'en');
+});
+
+// 16. testWhatsAppMessage helper & safe error logging without token leakage
+test('testWhatsAppMessage works and errors never leak access token', () => {
+  const okCtx = createMockEnv({
+    properties: {
+      WHATSAPP_PHONE_NUMBER_ID: '123456',
+      WHATSAPP_ACCESS_TOKEN: 'SUPER_SECRET_TOKEN',
+      WHATSAPP_TEST_RECIPIENT: '918778288426',
+    },
+  });
+  assert.equal(okCtx.testWhatsAppMessage(), 'Sent');
+  assert.equal(okCtx.fetchCalls.length, 1);
+
+  const errCtx = createMockEnv({
+    properties: {
+      WHATSAPP_PHONE_NUMBER_ID: '123456',
+      WHATSAPP_ACCESS_TOKEN: 'SUPER_SECRET_TOKEN',
+    },
+    waStatusCode: 400,
+  });
+  errCtx.UrlFetchApp.fetch = () => ({
+    getResponseCode: () => 400,
+    getContentText: () =>
+      JSON.stringify({
+        error: {
+          code: 132000,
+          type: 'OAuthException',
+          message: 'Number of parameters does not match the expected number of params',
+        },
+      }),
+  });
+  post(errCtx, VALID_PAYLOAD);
+  const allLogs = errCtx.logs.join('\n');
+  assert.ok(allLogs.includes('132000'));
+  assert.ok(!allLogs.includes('SUPER_SECRET_TOKEN'));
+});
+
 console.log(`\nALL ${passed} BACKEND & NOTIFICATION TESTS PASSED`);

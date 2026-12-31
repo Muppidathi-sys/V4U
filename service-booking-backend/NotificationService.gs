@@ -29,6 +29,7 @@ function sendCompanyNotification_(bookingId, submittedAt, data) {
       'Preferred Date: ' + (data.preferredDate || 'Not specified'),
       'Preferred Time: ' + (data.preferredTime || 'Not specified'),
       'WhatsApp Consent: ' + (data.whatsappConsent ? 'Yes' : 'No'),
+      'Customer Language: ' + (data.preferredLanguage === 'ta' ? 'Tamil' : 'English'),
     ].join('\n');
 
     MailApp.sendEmail({
@@ -57,10 +58,69 @@ function formatWhatsAppRecipient_(mobileNumber) {
 }
 
 /**
+ * Meta Cloud API rejects template text parameters that are empty or contain
+ * newlines, tabs, or more than 4 consecutive spaces.
+ */
+function sanitizeWhatsAppParam_(value, fallback) {
+  const cleaned = String(value == null ? '' : value)
+    .replace(/[\r\n\t]+/g, ' ')
+    .replace(/ {2,}/g, ' ')
+    .trim();
+  return cleaned || String(fallback || '-');
+}
+
+/**
+ * Resolve template name & language code.
+ * Uses the optional Tamil template when configured and customer booked in Tamil;
+ * otherwise falls back cleanly to the default (English) template.
+ */
+function resolveWhatsAppTemplate_(preferredLanguage) {
+  const defaultName = getScriptProperty_(
+    'WHATSAPP_TEMPLATE_NAME',
+    'service_booking_confirmation'
+  );
+  const defaultLang = getScriptProperty_('WHATSAPP_TEMPLATE_LANG', 'en');
+
+  if (preferredLanguage === 'ta') {
+    const taName = getScriptProperty_('WHATSAPP_TEMPLATE_NAME_TA', '');
+    if (taName) {
+      const taLang = getScriptProperty_('WHATSAPP_TEMPLATE_LANG_TA', 'ta');
+      return { name: taName, lang: taLang };
+    }
+  }
+
+  return { name: defaultName, lang: defaultLang };
+}
+
+/**
+ * Extracts a safe Meta Graph API error summary without logging tokens or phones.
+ */
+function formatMetaErrorSummary_(responseText) {
+  try {
+    const parsed = JSON.parse(String(responseText || '{}'));
+    if (parsed && parsed.error) {
+      const err = parsed.error;
+      const parts = [];
+      if (err.code != null) parts.push('code=' + err.code);
+      if (err.error_subcode != null) parts.push('subcode=' + err.error_subcode);
+      if (err.type) parts.push('type=' + err.type);
+      if (err.message) parts.push('msg=' + String(err.message).slice(0, 180));
+      return parts.join(', ');
+    }
+  } catch (e) {
+    // Non-JSON response
+  }
+  return 'unexpected error response';
+}
+
+/**
  * Sends the approved WhatsApp Business Platform template message:
- *   Template: service_booking_confirmation
+ *   Template: service_booking_confirmation (6 body params)
  *   Params:   {{1}} Name, {{2}} Booking ID, {{3}} Service,
  *             {{4}} Area, {{5}} Preferred Date, {{6}} Preferred Time
+ *
+ * Also works cleanly with Meta's pre-approved 0-parameter `hello_world`
+ * template when WHATSAPP_TEMPLATE_NAME=hello_world (or WHATSAPP_TEMPLATE_NO_PARAMS=true).
  */
 function sendWhatsAppConfirmation_(bookingId, data) {
   if (!data.whatsappConsent) {
@@ -74,11 +134,10 @@ function sendWhatsAppConfirmation_(bookingId, data) {
   }
 
   const graphVersion = getScriptProperty_('WHATSAPP_GRAPH_VERSION', 'v21.0');
-  const templateName = getScriptProperty_(
-    'WHATSAPP_TEMPLATE_NAME',
-    'service_booking_confirmation'
-  );
-  const templateLang = getScriptProperty_('WHATSAPP_TEMPLATE_LANG', 'en');
+  const templateInfo = resolveWhatsAppTemplate_(data.preferredLanguage);
+  const noParamsFlag =
+    getScriptProperty_('WHATSAPP_TEMPLATE_NO_PARAMS', '').toLowerCase() === 'true';
+  const sendBodyParams = !noParamsFlag && templateInfo.name !== 'hello_world';
   const recipient = formatWhatsAppRecipient_(data.mobileNumber);
 
   const url =
@@ -88,28 +147,35 @@ function sendWhatsAppConfirmation_(bookingId, data) {
     encodeURIComponent(phoneNumberId) +
     '/messages';
 
-  const serviceSummary = data.serviceCategory + ' - ' + data.specificService;
+  const templateObj = {
+    name: templateInfo.name,
+    language: { code: templateInfo.lang },
+  };
+
+  if (sendBodyParams) {
+    const isTamil = templateInfo.lang.indexOf('ta') === 0;
+    const tbdText = isTamil ? 'உறுதிப்படுத்தப்படும்' : 'To be confirmed';
+    const serviceSummary = data.serviceCategory + ' - ' + data.specificService;
+    templateObj.components = [
+      {
+        type: 'body',
+        parameters: [
+          { type: 'text', text: sanitizeWhatsAppParam_(data.customerName, 'Customer') },
+          { type: 'text', text: sanitizeWhatsAppParam_(bookingId, '-') },
+          { type: 'text', text: sanitizeWhatsAppParam_(serviceSummary, 'Service') },
+          { type: 'text', text: sanitizeWhatsAppParam_(data.area, 'Ambai') },
+          { type: 'text', text: sanitizeWhatsAppParam_(data.preferredDate, tbdText) },
+          { type: 'text', text: sanitizeWhatsAppParam_(data.preferredTime, tbdText) },
+        ],
+      },
+    ];
+  }
+
   const payload = {
     messaging_product: 'whatsapp',
     to: recipient,
     type: 'template',
-    template: {
-      name: templateName,
-      language: { code: templateLang },
-      components: [
-        {
-          type: 'body',
-          parameters: [
-            { type: 'text', text: data.customerName },
-            { type: 'text', text: bookingId },
-            { type: 'text', text: serviceSummary },
-            { type: 'text', text: data.area },
-            { type: 'text', text: data.preferredDate || 'To be confirmed' },
-            { type: 'text', text: data.preferredTime || 'To be confirmed' },
-          ],
-        },
-      ],
-    },
+    template: templateObj,
   };
 
   try {
@@ -125,18 +191,66 @@ function sendWhatsAppConfirmation_(bookingId, data) {
 
     const statusCode = response.getResponseCode();
     if (statusCode >= 200 && statusCode < 300) {
+      try {
+        const body = JSON.parse(response.getContentText() || '{}');
+        const msgId =
+          body && body.messages && body.messages[0] && body.messages[0].id
+            ? body.messages[0].id
+            : '';
+        Logger.log(
+          'WhatsApp sent for ' + bookingId + (msgId ? ' (' + msgId + ')' : '')
+        );
+      } catch (e) {
+        Logger.log('WhatsApp sent for ' + bookingId);
+      }
       return 'Sent';
     }
 
-    // Log safe status code only (avoid logging tokens or full addresses/phones)
+    const metaError = formatMetaErrorSummary_(response.getContentText());
     Logger.log(
-      'WhatsApp API rejected booking ' + bookingId + ' with HTTP ' + statusCode
+      'WhatsApp API rejected booking ' +
+        bookingId +
+        ' with HTTP ' +
+        statusCode +
+        ' [' +
+        metaError +
+        ']'
     );
     return 'Failed';
   } catch (err) {
     Logger.log('WhatsApp request error for ' + bookingId + ': ' + err.message);
     return 'Failed';
   }
+}
+
+/**
+ * Manual test helper inside Apps Script editor.
+ * Set Script Property WHATSAPP_TEST_RECIPIENT (e.g. 918778288426) and click Run
+ * to verify your WHATSAPP_PHONE_NUMBER_ID, WHATSAPP_ACCESS_TOKEN, and template.
+ */
+function testWhatsAppMessage() {
+  const testMobile = getScriptProperty_('WHATSAPP_TEST_RECIPIENT', '');
+  if (!testMobile) {
+    Logger.log(
+      'Please add WHATSAPP_TEST_RECIPIENT (e.g. 918778288426) in Project Settings > Script Properties first.'
+    );
+    return 'Missing WHATSAPP_TEST_RECIPIENT';
+  }
+
+  const status = sendWhatsAppConfirmation_('SRV-TEST-001', {
+    customerName: 'Test Customer',
+    mobileNumber: testMobile,
+    serviceCategory: 'Electrical',
+    specificService: 'Fan installation',
+    area: 'Ambasamudram',
+    preferredDate: '2027-01-02',
+    preferredTime: 'Morning',
+    preferredLanguage: getScriptProperty_('WHATSAPP_TEST_LANG', 'en'),
+    whatsappConsent: true,
+  });
+
+  Logger.log('testWhatsAppMessage result: ' + status);
+  return status;
 }
 
 /**
@@ -183,6 +297,7 @@ function retryPendingWhatsAppNotifications() {
       area: String(row[CONFIG.COLS.AREA - 1] || '').replace(/^'/, ''),
       preferredDate: String(row[CONFIG.COLS.PREFERRED_DATE - 1] || ''),
       preferredTime: String(row[CONFIG.COLS.PREFERRED_TIME - 1] || ''),
+      preferredLanguage: 'en',
       whatsappConsent: true,
     };
 

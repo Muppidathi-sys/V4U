@@ -49,13 +49,16 @@ export default function SeoHead({
   pageKey,
   noIndex = false,
   breadcrumbName = '',
+  breadcrumbParent = null,
   faqItems = null,
+  customSeo = null,
+  serviceSchema = null,
 }) {
   const { lang, t } = useLanguage();
   const { pathname } = useLocation();
 
   useEffect(() => {
-    const seoEntry = t.seo[pageKey] || t.seo.home;
+    const seoEntry = customSeo || t.seo[pageKey] || t.seo.home;
     const baseUrl = siteConfig.siteUrl || 'https://v4u-ambai.web.app';
     const cleanPath = pathname === '/' ? '/' : pathname.replace(/\/+$/, '');
     const canonicalUrl = `${baseUrl}${cleanPath}`;
@@ -116,7 +119,18 @@ export default function SeoHead({
       alternateName: ['V4U Ambai', 'V4U Ambasamudram'],
       slogan: 'We are here for you',
       description: t.seo.home.description,
-      ...(canonicalUrl ? { url: `${baseUrl}/`, image: ogImageUrl } : {}),
+      ...(canonicalUrl
+        ? {
+            url: `${baseUrl}/`,
+            logo: {
+              '@type': 'ImageObject',
+              url: `${baseUrl}/icon-512.png`,
+              width: 512,
+              height: 512,
+            },
+            image: ogImageUrl,
+          }
+        : {}),
       ...(siteConfig.contact.phoneHref ? { telephone: siteConfig.contact.phoneHref } : {}),
       ...(siteConfig.contact.email ? { email: siteConfig.contact.email } : {}),
       address: {
@@ -179,29 +193,73 @@ export default function SeoHead({
 
     // BreadcrumbList JSON-LD for inner pages
     if (!noIndex && cleanPath !== '/' && breadcrumbName && baseUrl) {
+      const items = [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: t.nav.home,
+          item: `${baseUrl}/`,
+        },
+      ];
+      if (breadcrumbParent) {
+        items.push({
+          '@type': 'ListItem',
+          position: 2,
+          name: breadcrumbParent.name,
+          item: `${baseUrl}${breadcrumbParent.path}`,
+        });
+        items.push({
+          '@type': 'ListItem',
+          position: 3,
+          name: breadcrumbName,
+          item: canonicalUrl,
+        });
+      } else {
+        items.push({
+          '@type': 'ListItem',
+          position: 2,
+          name: breadcrumbName,
+          item: canonicalUrl,
+        });
+      }
       setJsonLd('v4u-breadcrumb-ld', {
         '@context': 'https://schema.org',
         '@type': 'BreadcrumbList',
-        itemListElement: [
-          {
-            '@type': 'ListItem',
-            position: 1,
-            name: t.nav.home,
-            item: `${baseUrl}/`,
-          },
-          {
-            '@type': 'ListItem',
-            position: 2,
-            name: breadcrumbName,
-            item: canonicalUrl,
-          },
-        ],
+        itemListElement: items,
       });
     } else {
       setJsonLd('v4u-breadcrumb-ld', null);
     }
 
-    // FAQPage JSON-LD on Home page
+    // Dedicated Service JSON-LD on /services/:slug pages
+    if (serviceSchema) {
+      setJsonLd('v4u-service-ld', {
+        '@context': 'https://schema.org',
+        '@type': 'Service',
+        name: serviceSchema.name,
+        serviceType: serviceSchema.serviceType,
+        description: serviceSchema.description,
+        url: canonicalUrl,
+        provider: {
+          '@type': 'LocalBusiness',
+          name: siteConfig.brandName,
+          telephone: siteConfig.contact.phoneHref,
+          url: `${baseUrl}/`,
+        },
+        areaServed: ['Ambai', ...serviceAreas].map((area) => ({
+          '@type': 'City',
+          name: area,
+        })),
+        availableChannel: {
+          '@type': 'ServiceChannel',
+          serviceUrl: `${baseUrl}/booking?category=${serviceSchema.categoryId}`,
+        },
+      });
+    } else {
+      setJsonLd('v4u-service-ld', null);
+    }
+
+    // FAQPage JSON-LD on Home & Service detail pages
     if (Array.isArray(faqItems) && faqItems.length > 0) {
       setJsonLd('v4u-faq-ld', {
         '@context': 'https://schema.org',
@@ -218,7 +276,18 @@ export default function SeoHead({
     } else {
       setJsonLd('v4u-faq-ld', null);
     }
-  }, [lang, t, pageKey, pathname, noIndex, breadcrumbName, faqItems]);
+  }, [
+    lang,
+    t,
+    pageKey,
+    pathname,
+    noIndex,
+    breadcrumbName,
+    breadcrumbParent,
+    faqItems,
+    customSeo,
+    serviceSchema,
+  ]);
 
   return null;
 }

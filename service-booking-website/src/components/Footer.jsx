@@ -53,7 +53,7 @@ export default function Footer() {
             <ul className="footer-links">
               {serviceCategories.map((cat) => (
                 <li key={cat.id}>
-                  <Link to={`/booking?category=${cat.id}`}>
+                  <Link to={`/services/${cat.slug}`}>
                     {getCategoryText(cat).name}
                   </Link>
                 </li>
