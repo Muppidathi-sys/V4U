@@ -378,7 +378,6 @@ export default function BookingForm({ initialCategoryId = '' }) {
       `${labels.problem}: ${summary.problemDescription}`,
       `${labels.date}: ${summary.preferredDate || labels.notSpecified}`,
       `${labels.time}: ${localizedTime || labels.notSpecified}`,
-      `${labels.updates}: ${summary.whatsappConsent ? labels.yes : labels.no}`,
     ];
     const whatsappConfirmHref = siteConfig.contact.whatsappNumber
       ? `https://wa.me/${siteConfig.contact.whatsappNumber}?text=${encodeURIComponent(
