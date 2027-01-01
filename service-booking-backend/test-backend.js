@@ -389,9 +389,13 @@ test('sanitizes WhatsApp params and skips components for hello_world', () => {
   });
   const body = JSON.parse(ctx.fetchCalls[0].params.payload);
   assert.equal(body.template.name, 'service_booking_confirmation');
-  assert.equal(body.template.components[0].parameters.length, 6);
+  assert.equal(body.template.components[0].parameters.length, 9);
   assert.equal(body.template.components[0].parameters[0].text, 'Arun Kumar Test');
-  assert.equal(body.template.components[0].parameters[4].text, 'To be confirmed');
+  assert.equal(body.template.components[0].parameters[2].text, '9876543210');
+  assert.equal(body.template.components[0].parameters[5].text, '12 Main Road, Ambasamudram');
+  assert.equal(body.template.components[0].parameters[6].text, 'Water is leaking from the kitchen tap.');
+  assert.equal(body.template.components[0].parameters[7].text, 'To be confirmed');
+  assert.equal(body.template.components[0].parameters[8].text, 'To be confirmed');
 
   const helloCtx = createMockEnv({
     properties: {

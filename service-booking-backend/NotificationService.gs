@@ -61,12 +61,18 @@ function formatWhatsAppRecipient_(mobileNumber) {
  * Meta Cloud API rejects template text parameters that are empty or contain
  * newlines, tabs, or more than 4 consecutive spaces.
  */
-function sanitizeWhatsAppParam_(value, fallback) {
-  const cleaned = String(value == null ? '' : value)
+function sanitizeWhatsAppParam_(value, fallback, maxLen) {
+  let cleaned = String(value == null ? '' : value)
     .replace(/[\r\n\t]+/g, ' ')
     .replace(/ {2,}/g, ' ')
     .trim();
-  return cleaned || String(fallback || '-');
+  if (!cleaned) {
+    cleaned = String(fallback || '-');
+  }
+  if (maxLen && cleaned.length > maxLen) {
+    cleaned = cleaned.slice(0, maxLen - 3).trim() + '...';
+  }
+  return cleaned;
 }
 
 /**
@@ -115,9 +121,10 @@ function formatMetaErrorSummary_(responseText) {
 
 /**
  * Sends the approved WhatsApp Business Platform template message:
- *   Template: service_booking_confirmation (6 body params)
- *   Params:   {{1}} Name, {{2}} Booking ID, {{3}} Service,
- *             {{4}} Area, {{5}} Preferred Date, {{6}} Preferred Time
+ *   Template: service_booking_confirmation (9 body params — full form info)
+ *   Params:   {{1}} Name, {{2}} Booking ID, {{3}} Mobile, {{4}} Service,
+ *             {{5}} Area, {{6}} Address, {{7}} Problem,
+ *             {{8}} Preferred Date, {{9}} Preferred Time
  *
  * Also works cleanly with Meta's pre-approved 0-parameter `hello_world`
  * template when WHATSAPP_TEMPLATE_NAME=hello_world (or WHATSAPP_TEMPLATE_NO_PARAMS=true).
@@ -160,12 +167,15 @@ function sendWhatsAppConfirmation_(bookingId, data) {
       {
         type: 'body',
         parameters: [
-          { type: 'text', text: sanitizeWhatsAppParam_(data.customerName, 'Customer') },
-          { type: 'text', text: sanitizeWhatsAppParam_(bookingId, '-') },
-          { type: 'text', text: sanitizeWhatsAppParam_(serviceSummary, 'Service') },
-          { type: 'text', text: sanitizeWhatsAppParam_(data.area, 'Ambai') },
-          { type: 'text', text: sanitizeWhatsAppParam_(data.preferredDate, tbdText) },
-          { type: 'text', text: sanitizeWhatsAppParam_(data.preferredTime, tbdText) },
+          { type: 'text', text: sanitizeWhatsAppParam_(data.customerName, 'Customer', 80) },
+          { type: 'text', text: sanitizeWhatsAppParam_(bookingId, '-', 40) },
+          { type: 'text', text: sanitizeWhatsAppParam_(data.mobileNumber, '-', 20) },
+          { type: 'text', text: sanitizeWhatsAppParam_(serviceSummary, 'Service', 120) },
+          { type: 'text', text: sanitizeWhatsAppParam_(data.area, 'Ambai', 80) },
+          { type: 'text', text: sanitizeWhatsAppParam_(data.address, '-', 180) },
+          { type: 'text', text: sanitizeWhatsAppParam_(data.problemDescription, '-', 220) },
+          { type: 'text', text: sanitizeWhatsAppParam_(data.preferredDate, tbdText, 40) },
+          { type: 'text', text: sanitizeWhatsAppParam_(data.preferredTime, tbdText, 40) },
         ],
       },
     ];
@@ -243,6 +253,8 @@ function testWhatsAppMessage() {
     serviceCategory: 'Electrical',
     specificService: 'Fan installation',
     area: 'Ambasamudram',
+    address: 'Main Road, Ambasamudram',
+    problemDescription: 'Need ceiling fan installation in bedroom.',
     preferredDate: '2027-01-02',
     preferredTime: 'Morning',
     preferredLanguage: getScriptProperty_('WHATSAPP_TEST_LANG', 'en'),
@@ -295,6 +307,8 @@ function retryPendingWhatsAppNotifications() {
       serviceCategory: String(row[CONFIG.COLS.SERVICE_CATEGORY - 1] || '').replace(/^'/, ''),
       specificService: String(row[CONFIG.COLS.SPECIFIC_SERVICE - 1] || '').replace(/^'/, ''),
       area: String(row[CONFIG.COLS.AREA - 1] || '').replace(/^'/, ''),
+      address: String(row[CONFIG.COLS.ADDRESS - 1] || '').replace(/^'/, ''),
+      problemDescription: String(row[CONFIG.COLS.PROBLEM - 1] || '').replace(/^'/, ''),
       preferredDate: String(row[CONFIG.COLS.PREFERRED_DATE - 1] || ''),
       preferredTime: String(row[CONFIG.COLS.PREFERRED_TIME - 1] || ''),
       preferredLanguage: 'en',

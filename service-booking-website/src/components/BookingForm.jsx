@@ -353,10 +353,14 @@ export default function BookingForm({ initialCategoryId = '' }) {
       ? bookingResult.message
       : t.form.apiErrors.defaultSuccess;
 
-    const localizedServiceLine = `${getCategoryNameByCanonical(
+    const localizedCategory = getCategoryNameByCanonical(
       summary.serviceCategory,
       serviceCategories
-    )} — ${getServiceLabel(summaryCategoryObj?.id, summary.specificService)}`;
+    );
+    const localizedSpecificService = getServiceLabel(
+      summaryCategoryObj?.id,
+      summary.specificService
+    );
     const localizedArea = getAreaLabel(summary.area);
     const localizedTime = summary.preferredTime
       ? getTimeSlotLabel(summary.preferredTime)
@@ -367,12 +371,14 @@ export default function BookingForm({ initialCategoryId = '' }) {
       `${labels.bookingId}: ${bookingResult.bookingId}`,
       `${labels.name}: ${summary.customerName}`,
       `${labels.mobile}: ${summary.mobileNumber}`,
-      `${labels.service}: ${localizedServiceLine}`,
+      `${labels.category}: ${localizedCategory}`,
+      `${labels.service}: ${localizedSpecificService}`,
       `${labels.area}: ${localizedArea}`,
       `${labels.address}: ${summary.address}`,
       `${labels.problem}: ${summary.problemDescription}`,
-      ...(summary.preferredDate ? [`${labels.date}: ${summary.preferredDate}`] : []),
-      ...(localizedTime ? [`${labels.time}: ${localizedTime}`] : []),
+      `${labels.date}: ${summary.preferredDate || labels.notSpecified}`,
+      `${labels.time}: ${localizedTime || labels.notSpecified}`,
+      `${labels.updates}: ${summary.whatsappConsent ? labels.yes : labels.no}`,
     ];
     const whatsappConfirmHref = siteConfig.contact.whatsappNumber
       ? `https://wa.me/${siteConfig.contact.whatsappNumber}?text=${encodeURIComponent(

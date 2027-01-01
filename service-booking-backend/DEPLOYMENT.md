@@ -73,15 +73,18 @@ Store your token securely here — **never** in frontend code, `.env`, or Google
 | `WHATSAPP_TEST_RECIPIENT` | *(Optional)* Test phone with country code, e.g. `918778288426` |
 
 #### Recommended Meta Template (`service_booking_confirmation`, Category: Utility, Language: `en`)
-Copy-paste this exact body (6 parameters matching `NotificationService.gs`):
+Copy-paste this exact body (9 parameters matching `NotificationService.gs` — full form details):
 ```text
 Hello {{1}}, thank you for booking with V4U! Your service request has been received.
 
 Booking ID: {{2}}
-Service: {{3}}
-Area: {{4}}
-Preferred Date: {{5}}
-Preferred Time: {{6}}
+Mobile: {{3}}
+Service: {{4}}
+Area: {{5}}
+Address: {{6}}
+Problem: {{7}}
+Preferred Date: {{8}}
+Preferred Time: {{9}}
 
 Our team will call you shortly to confirm your technician visit.
 ```
@@ -91,10 +94,13 @@ Our team will call you shortly to confirm your technician visit.
 வணக்கம் {{1}}, V4U இல் முன்பதிவு செய்ததற்கு நன்றி! உங்கள் சேவைக் கோரிக்கை பெறப்பட்டது.
 
 முன்பதிவு எண்: {{2}}
-சேவை: {{3}}
-பகுதி: {{4}}
-விரும்பும் தேதி: {{5}}
-விரும்பும் நேரம்: {{6}}
+மொபைல்: {{3}}
+சேவை: {{4}}
+பகுதி: {{5}}
+முகவரி: {{6}}
+பிரச்சினை: {{7}}
+விரும்பும் தேதி: {{8}}
+விரும்பும் நேரம்: {{9}}
 
 உங்கள் வருகையை உறுதிப்படுத்த எங்கள் குழு விரைவில் அழைக்கும்.
 ```
